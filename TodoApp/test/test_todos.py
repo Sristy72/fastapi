@@ -9,7 +9,7 @@ app.dependency_overrides[get_current_user] = override_get_current_user
 
 
 def test_read_all_todo(test_todo):
-    response = client.get('/')
+    response = client.get('/todos/')
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -26,7 +26,7 @@ def test_read_all_todo(test_todo):
 
 
 def test_read_one_todo(test_todo):
-    response = client.get('/todos/1')
+    response = client.get('/todos/todos/1')
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -40,7 +40,7 @@ def test_read_one_todo(test_todo):
     }
 
 def test_read_one_todo_not_found():
-    response = client.get('/todos/30')
+    response = client.get('/todos/todos/30')
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {'detail': 'Todo Not Found'}
 
@@ -51,7 +51,7 @@ def test_create_todo(test_todo):
         'priority': 5,
         'complete': False,
     }
-    response = client.post('/todos', json=request_data)
+    response = client.post('/todos/todos', json=request_data)
     assert response.status_code == status.HTTP_201_CREATED
 
     db = TestingSessionLocal()
@@ -68,7 +68,7 @@ def test_update_todo(test_todo):
         'priority': 5,
         'complete': False,
     }
-    response = client.put('/todos/1', json = request_data)
+    response = client.put('/todos/todos/1', json = request_data)
     assert response.status_code == status.HTTP_204_NO_CONTENT
     db = TestingSessionLocal()
     model = db.query(Todos).filter(Todos.id == 1).first()
@@ -84,19 +84,19 @@ def test_update_todo_not_found(test_todo):
         'complete': False,
     }
 
-    response = client.put('/todos/3', json=request_data)
+    response = client.put('/todos/todos/3', json=request_data)
     assert response.status_code == 404
     assert response.json() == {'detail': 'Not Found'}
 
 def test_delete_todo(test_todo):
-    response = client.delete('/todos/1')
+    response = client.delete('/todos/todos/1')
     assert response.status_code == status.HTTP_204_NO_CONTENT
     db = TestingSessionLocal()
     model = db.query(Todos).filter(Todos.id == 1).first()
     assert model is None
 
 def test_delete_todo_not_found(test_todo):
-    response = client.delete('/todos/3')
+    response = client.delete('/todos/todos/3')
     assert  response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {'detail': 'Todo not found'}
 
